@@ -15,9 +15,12 @@ import EnrollmentRoutes from "./Kambaz/Enrollments/routes";
 
 const app: Express = express();
 
+// CORS compares this to the browser's Origin header exactly, and an Origin
+// never ends in "/", so strip any trailing slash from the configured value.
+const CLIENT_URL = (process.env.CLIENT_URL || "http://localhost:3000").replace(/\/+$/, "");
 app.use(cors({
   credentials: true,
-  origin: process.env.CLIENT_URL || "http://localhost:3000",
+  origin: CLIENT_URL,
 }));
 
 const sessionOptions = {
