@@ -15,12 +15,17 @@ import EnrollmentRoutes from "./Kambaz/Enrollments/routes";
 
 const app: Express = express();
 
-// CORS compares this to the browser's Origin header exactly, and an Origin
-// never ends in "/", so strip any trailing slash from the configured value.
-const CLIENT_URL = (process.env.CLIENT_URL || "http://localhost:3000").replace(/\/+$/, "");
+// Frontends allowed to call this server with cookies. CLIENT_URL may list
+// several, comma-separated (e.g. the Vercel production URL and a branch URL).
+// CORS compares each to the browser's Origin header exactly, and an Origin
+// never ends in "/", so trailing slashes are stripped.
+const CLIENT_URLS = (process.env.CLIENT_URL || "http://localhost:3000")
+  .split(",")
+  .map((url) => url.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
 app.use(cors({
   credentials: true,
-  origin: CLIENT_URL,
+  origin: CLIENT_URLS,
 }));
 
 const sessionOptions = {
