@@ -5,6 +5,12 @@ export default function UserRoutes(app, db) {
   const dao = UsersDao(db);
   let currentUser = null;
 
+  const routeListAllUsers = (req, res) => {
+    const users = dao.listAllUsers();
+    res.json(users);
+  }
+  app.get("/api/users", routeListAllUsers);
+
   const signup = (req, res) => {
     const user = dao.findUserByUsername(req.body.username);
     if (user) {

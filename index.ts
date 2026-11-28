@@ -11,9 +11,10 @@ import ModuleRoutes from "./Kambaz/Modules/routes";
 import "dotenv/config";
 import session from "express-session";
 import AssignmentRoutes from "./Kambaz/Assignments/routes";
+import EnrollmentRoutes from "./Kambaz/Enrollments/routes";
 
 const app: Express = express();
-//app.use(cors());
+
 app.use(cors({
   credentials: true,
   origin: process.env.CLIENT_URL || "http://localhost:3000",
@@ -42,4 +43,5 @@ UserRoutes(app, db);
 CourseRoutes(app, db);
 ModuleRoutes(app, db);
 AssignmentRoutes(app, db);
+EnrollmentRoutes(app, db);
 app.listen(process.env.PORT || 4000);

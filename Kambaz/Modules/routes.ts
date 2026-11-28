@@ -1,10 +1,13 @@
+import {type Express, type Request, type Response} from "express";
+import { KambazDbData } from "../Database";
 import ModulesDao from "./dao";
 
-export default function ModuleRoutes(app, db) {
+
+export default function ModuleRoutes(app: Express, db: KambazDbData) {
   const dao = ModulesDao(db);
-  const findModulesForCourse = (req, res) => {
+  const findModulesForCourse = (req: Request, res: Response) => {
     const { courseId } = req.params;
-    res.json(dao.findModulesForCourse(courseId));
+    res.json(dao.findModulesForCourse(courseId as string));
   };
   app.get("/api/courses/:courseId/modules", findModulesForCourse);
 

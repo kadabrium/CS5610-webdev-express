@@ -1,12 +1,23 @@
 import { v4 as uuidv4 } from "uuid";
+import { KambazDbData, type UserEnrollData } from "../Database";
 
-export default function EnrollmentsDao(db) {
+export default function EnrollmentsDao(db: KambazDbData) {
 
-  function enrollUserInCourse(userId, courseId) {
-  const { enrollments } = db;
-  enrollments.push({ _id: uuidv4(), user: userId, course: courseId });
+  const listEnrollments = () => {
+    return db.enrollments;
+  };
+  
+  function enrollUserInCourse(userId: string, courseId: string) {
+    const { enrollments } = db;
+    enrollments.push({ _id: uuidv4(), user: userId, course: courseId });
+    return enrollments;
   }
 
-  return {enrollUserInCourse};
+  function unenrollFromCourse(userId: string, courseId: string) {
+    db.enrollments = db.enrollments.filter((rec) => !(rec.user == userId && rec.course == courseId));
+    return db.enrollments;
+  }
+
+  return {enrollUserInCourse, unenrollFromCourse, listEnrollments};
 
 }

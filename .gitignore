@@ -1,3 +1,3 @@
-/node-modules/
-/webdev-server/node-modules/
+
 /.env
+/node_modules

@@ -1,8 +1,18 @@
 import { v4 as uuidv4 } from "uuid";
+import { KambazDbData, type User } from "../Database";
 
 
-export default function UsersDao(db) {
+export default function UsersDao(db: KambazDbData) {
   let { users } = db;
+
+  const listAllUsers = (): Omit<User, "password">[] =>  {
+    return users.map((u) => 
+      {
+        const { password, ...rest } = u;
+        return rest;
+      }
+    );
+  }
 
   const createUser = (user) => {
     const newUser = { ...user, _id: uuidv4() };
@@ -24,5 +34,5 @@ export default function UsersDao(db) {
 
 
   return { findUserByCredentials, findUserByUsername, findUserById,
-    createUser, updateUser };
+    createUser, updateUser, listAllUsers };
 }
