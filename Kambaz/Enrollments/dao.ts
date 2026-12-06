@@ -1,23 +1,40 @@
-import { v4 as uuidv4 } from "uuid";
-import { KambazDbData, type UserEnrollData } from "../Database";
+import model from "./model";
 
-export default function EnrollmentsDao(db: KambazDbData) {
+export default function EnrollmentsDao() {
 
-  const listEnrollments = () => {
-    return db.enrollments;
+  const findEnrollmentsForCourse = (courseId: string) => {
+    return model.find({ course: courseId });
   };
-  
+
   function enrollUserInCourse(userId: string, courseId: string) {
-    const { enrollments } = db;
-    enrollments.push({ _id: uuidv4(), user: userId, course: courseId });
-    return enrollments;
+    return model.create({
+      user: userId,
+      course: courseId,
+      _id: `${userId}-${courseId}`,
+    });
   }
 
   function unenrollFromCourse(userId: string, courseId: string) {
-    db.enrollments = db.enrollments.filter((rec) => !(rec.user == userId && rec.course == courseId));
-    return db.enrollments;
+    return model.deleteOne({ user: userId, course: courseId });
   }
 
-  return {enrollUserInCourse, unenrollFromCourse, listEnrollments};
+  async function findCoursesForUser(userId) {
+    const enrollments = await model.find({ user: userId }).populate("course");
+    return enrollments.map((enrollment) => enrollment.course);
+  }
+
+  async function unenrollAllUsersFromCourse(courseId) {
+    return model.deleteMany({ course: courseId });
+  }
+
+  async function findUsersForCourse(courseId) {
+    const enrollments = await model.find({ course: courseId }).populate("user");
+    return enrollments.map((enrollment) => enrollment.user);
+  }
+
+  return {enrollUserInCourse, unenrollFromCourse, findEnrollmentsForCourse,
+    findCoursesForUser, findUsersForCourse,
+    unenrollAllUsersFromCourse
+  };
 
 }

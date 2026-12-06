@@ -1,17 +1,16 @@
-//import express /*,{type Request}*/ from "express";
-//import * as exp from "express";
+import "dotenv/config";
 import express, {type Express} from "express";
 import Hello from "./Hello";
 import Lab5 from "./Lab5/index";
 import cors from "cors";
-import db from "./Kambaz/Database";
+import mongoose from "mongoose";
 import UserRoutes from "./Kambaz/Users/routes";
 import CourseRoutes from "./Kambaz/Courses/routes";
 import ModuleRoutes from "./Kambaz/Modules/routes";
-import "dotenv/config";
 import session from "express-session";
 import AssignmentRoutes from "./Kambaz/Assignments/routes";
 import EnrollmentRoutes from "./Kambaz/Enrollments/routes";
+import MongoTodoListRoute from "./Lab6/MongoTodoList/route";
 
 const app: Express = express();
 
@@ -27,6 +26,11 @@ app.use(cors({
   credentials: true,
   origin: CLIENT_URLS,
 }));
+
+const DATABASE =
+  process.env.DATABASE_CONNECTION_STRING ||
+  "mongodb://127.0.0.1:27017/kambaz";
+await mongoose.connect(DATABASE);
 
 const sessionOptions = {
   secret: process.env.SESSION_SECRET || "kambaz",
@@ -46,10 +50,11 @@ app.use(session(sessionOptions));
 app.use(express.json());
 Hello(app);
 Lab5(app);
+MongoTodoListRoute(app);
 // paths declared in routes become accessible after registering here 
-UserRoutes(app, db);
-CourseRoutes(app, db);
-ModuleRoutes(app, db);
-AssignmentRoutes(app, db);
-EnrollmentRoutes(app, db);
+UserRoutes(app);
+CourseRoutes(app);
+ModuleRoutes(app);
+AssignmentRoutes(app);
+EnrollmentRoutes(app);
 app.listen(process.env.PORT || 4000);

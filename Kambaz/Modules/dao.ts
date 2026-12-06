@@ -1,31 +1,32 @@
 import { v4 as uuidv4 } from "uuid";
-import { CourseModule, type KambazDbData } from "../Database";
+import model from "./model";
 
-export default function ModulesDao(db: KambazDbData) {
+export type CourseModule = {
+  _id: string;
+  name: string;
+  description: string;
+  course: string;
+};
+
+export default function ModulesDao() {
   function findModulesForCourse(courseId: string) {
-    const { modules } = db;
-    return modules.filter((module) => module.course === courseId);
+    return model.find({ course: courseId });
   }
 
   function createModule(module: CourseModule) {
     const newModule = { ...module, _id: uuidv4() };
-    db.modules = [...db.modules, newModule];
-    return newModule;
+    return model.create(newModule);
   }
 
   function deleteModule(moduleId: string) {
-    const { modules } = db;
-    db.modules = modules.filter((module) => module._id !== moduleId);
+    return model.deleteOne({ _id: moduleId });
   }
 
   function updateModule(moduleId: string, moduleUpdates: Partial<CourseModule>) {
-    const { modules } = db;
-    const module = modules.find((module) => module._id === moduleId);
-    Object.assign(module, moduleUpdates);
-    return module;
+    return model.updateOne({ _id: moduleId }, { $set: moduleUpdates });
   }
 
-  return { 
+  return {
     findModulesForCourse,
     createModule,
     deleteModule,

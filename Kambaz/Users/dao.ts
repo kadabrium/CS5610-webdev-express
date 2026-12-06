@@ -1,38 +1,43 @@
 import { v4 as uuidv4 } from "uuid";
-import { KambazDbData, type User } from "../Database";
+import model from "./model";
 
+export default function UsersDao() {
+  const listAllUsers = () => model.find();
 
-export default function UsersDao(db: KambazDbData) {
-  let { users } = db;
+  const findUserById = (userId) => model.findById(userId);
 
-  const listAllUsers = (): Omit<User, "password">[] =>  {
-    return users.map((u) => 
-      {
-        const { password, ...rest } = u;
-        return rest;
-      }
-    );
-  }
+  const findUserByUsername = (username) =>
+    model.findOne({ username: username });
+
+  const findUserByCredentials = (username, password) =>
+    model.findOne({ username, password });
+
+  const updateUser = (userId, user) =>
+    model.updateOne({ _id: userId }, { $set: user });
 
   const createUser = (user) => {
     const newUser = { ...user, _id: uuidv4() };
-    users = [...users, newUser];
-    return newUser;
+    return model.create(newUser);
   };
 
-  const updateUser = (userId, user) =>
-    (users = users.map((u) => (u._id === userId ? user : u)));
+  const findUsersByRole = (role) => model.find({ role });
 
-  const findUserByUsername = (username) =>
-    users.find((user) => user.username === username);
+  const findUsersByPartialName = (partialName) => {
+    const regex = new RegExp(partialName, "i");
+    return model.find({
+      $or: [
+        { firstName: { $regex: regex } },
+        { lastName: { $regex: regex } },
+      ],
+    });
+  };
 
-  const findUserByCredentials = (username, password) =>
-    users.find((user) => user.username === username && user.password === password);
+  const deleteUser = (userId) => model.findByIdAndDelete(userId);
+  
 
-  const findUserById = (userId) =>
-    users.find((user) => user._id === userId);
-
-
-  return { findUserByCredentials, findUserByUsername, findUserById,
-    createUser, updateUser, listAllUsers };
+  return {
+    createUser, listAllUsers, findUserById,
+    findUserByUsername, findUserByCredentials, updateUser, deleteUser,
+    findUsersByRole, findUsersByPartialName
+  };
 }

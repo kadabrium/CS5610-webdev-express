@@ -1,34 +1,34 @@
 import {type Express, type Request, type Response} from "express";
-import { KambazDbData } from "../Database";
 import ModulesDao from "./dao";
 
 
-export default function ModuleRoutes(app: Express, db: KambazDbData) {
-  const dao = ModulesDao(db);
-  const findModulesForCourse = (req: Request, res: Response) => {
+export default function ModuleRoutes(app: Express) {
+  const dao = ModulesDao();
+
+  const findModulesForCourse = async(req: Request, res: Response) => {
     const { courseId } = req.params;
-    res.json(dao.findModulesForCourse(courseId as string));
+    res.json(await dao.findModulesForCourse(courseId as string));
   };
   app.get("/api/courses/:courseId/modules", findModulesForCourse);
 
-  const createModuleForCourse = (req, res) => {
+  const createModuleForCourse = async (req, res) => {
     const { courseId } = req.params;
     const module = { ...req.body, course: courseId };
-    const newModule = dao.createModule(module);
+    const newModule = await dao.createModule(module);
     res.json(newModule);
   };
   app.post("/api/courses/:courseId/modules", createModuleForCourse);
 
-  const deleteModule = (req, res) => {
+  const deleteModule = async (req, res) => {
     const { moduleId } = req.params;
-    dao.deleteModule(moduleId);
+    await dao.deleteModule(moduleId);
     res.sendStatus(200);
   };
   app.delete("/api/modules/:moduleId", deleteModule);
 
-  const updateModule = (req, res) => {
+  const updateModule = async (req, res) => {
     const { moduleId } = req.params;
-    const status = dao.updateModule(moduleId, req.body);
+    const status = await dao.updateModule(moduleId, req.body);
     res.json(status);
   };
   app.put("/api/modules/:moduleId", updateModule);
