@@ -5,6 +5,7 @@
   { id: 4, title: "Task 4", completed: true },
 ];*/
 import TodoDao from "./dao";
+import {type Response} from "express"
 const dbStatus = process.env.DATABASE_CONNECTION_STRING;
 
 export default function MongoTodoListRoute(app) {
@@ -41,7 +42,8 @@ export default function MongoTodoListRoute(app) {
 
 
 
-  const postNewTodo = async (req, res) => {
+  const postNewTodo = async (req, res: Response) => {
+    res.status(201);
     res.json(await todoDao.add(req.body)); 
   };
   app.post("/lab6/todos", postNewTodo);
