@@ -40,24 +40,17 @@ export default function MongoTodoListRoute(app) {
   app.get("/lab6/todos/:id", getTodoById);
 
 
+
   const postNewTodo = async (req, res) => {
     res.json(await todoDao.add(req.body)); 
   };
   app.post("/lab6/todos", postNewTodo);
 
 
-  const deleteTodo = async (req, res) => {
-    const { id } = req.params;
-    
-    await todoDao.remove(id);
-    res.sendStatus(200);
-  };
-  app.delete("/lab6/todos/:id", deleteTodo);
-
   const updateTodo = async (req, res) => {
-    const updatedTodo = await todoDao.update(req.body);
-    if (updatedTodo) {
-      res.json(updatedTodo);
+    const updatedList = await todoDao.update(req.body);
+    if (updatedList) {
+      res.json(updatedList);
     } else {
       res.sendStatus(404);
     }
@@ -74,6 +67,15 @@ export default function MongoTodoListRoute(app) {
     }
   };
   app.patch("/lab6/todos/:id/toggle", toggleCompleted);
+
+
+  const deleteTodo = async (req, res) => {
+    const { id } = req.params;
+    
+    await todoDao.remove(id);
+    res.sendStatus(200);
+  };
+  app.delete("/lab6/todos/:id", deleteTodo);
   
 
 }

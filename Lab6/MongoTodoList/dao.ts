@@ -37,11 +37,12 @@ export default function TodoDao() {
   async function update(todo) {
     const prev = await model.findById(todo._id);
     if (!prev) return null;
-    return model.findByIdAndUpdate(
+    await model.findByIdAndUpdate(
       todo._id,
       { $set: { title: todo.title, description: todo.description, completed: todo.completed } },
-      { returnDocument: "after" },
+      { returnDocument: "after" }
     );
+    return model.find();
   }
 
 
