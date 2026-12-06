@@ -25,7 +25,7 @@ export default function MongoTodoListRoute(app) {
   };
   app.get("/lab6/todos", getTodos);
 
-  // Must be registered before /lab6/todos/:id, or ":id" captures "completed".
+  // Must be registered before todos/:id, or ":id" captures "completed".
   const getCompleted = async (req, res) => {
     res.json(await todoDao.getCompleted());
   };

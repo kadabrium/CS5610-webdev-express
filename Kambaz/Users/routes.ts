@@ -4,10 +4,25 @@ import UsersDao from "./dao";
 export default function UserRoutes(app) {
   const dao = UsersDao();
 
-  const routeListAllUsers = async (req, res) => {
+  /*const routeListAllUsers = async (req, res) => {
     const users = await dao.listAllUsers();
     res.json(users);
-  }
+  }*/
+  const routeListAllUsers = async (req, res) => {
+    const { role, name } = req.query;
+    if (role) {
+      const users = await dao.findUsersByRole(role);
+      res.json(users);
+      return;
+    }
+    if (name) {
+      const users = await dao.findUsersByPartialName(name);
+      res.json(users);
+      return;
+    }
+    const users = await dao.listAllUsers();
+    res.json(users);
+  };
   app.get("/api/users", routeListAllUsers);
 
   const signup = async (req, res) => {
@@ -89,6 +104,20 @@ export default function UserRoutes(app) {
   };
   app.get("/api/users/:userId", findUserById);
 
+  /*const routeFindUserByRole = async (req, res) => {
+    const { role } = req.query;
+    const users = await dao.findUsersByRole(role);
+    res.json(users);
+  };
+  app.get("/api/users", routeFindUserByRole);
+
+  const routeFindUserByPartialName = async (req, res) => {
+    const { name } = req.query;
+    const users = await dao.findUsersByPartialName(name);
+    res.json(users);
+  };
+  app.get("/api/users/", routeFindUserByPartialName);*/
+  
   app.delete("/api/users/:userId", async (req, res) => {
     const status = await dao.deleteUser(req.params.userId);
     res.json(status);
