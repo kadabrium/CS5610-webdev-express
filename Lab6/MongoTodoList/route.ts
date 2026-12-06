@@ -20,12 +20,13 @@ export default function MongoTodoListRoute(app) {
   app.get("/lab6/status", getDbStatus);
 
   const todoDao = TodoDao();
+
   const getTodos = async (req, res) => {
     res.json(await todoDao.getAll());
   };
   app.get("/lab6/todos", getTodos);
 
-  // Must be registered before todos/:id, or ":id" captures "completed".
+  // Must be registered before todos/:id, or ":id" captures "completed"
   const getCompleted = async (req, res) => {
     res.json(await todoDao.getCompleted());
   };
@@ -52,6 +53,16 @@ export default function MongoTodoListRoute(app) {
     res.sendStatus(200);
   };
   app.delete("/lab6/todos/:id", deleteTodo);
+
+  const updateTodo = async (req, res) => {
+    const updatedTodo = await todoDao.update(req.body);
+    if (updatedTodo) {
+      res.json(updatedTodo);
+    } else {
+      res.sendStatus(404);
+    }
+  };
+  app.put("/lab6/todos/:id", updateTodo);
 
   const toggleCompleted = async (req, res) => {
     const { id } = req.params;
